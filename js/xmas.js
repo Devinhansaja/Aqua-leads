@@ -18,8 +18,8 @@
   /* ---------- styles ---------- */
   add(h('style', '', `
     .xm-snow { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
-    .xm-sleigh { position: fixed; top: 86px; left: 0; z-index: 46; width: ${small ? 180 : 270}px; pointer-events: none;
-      transform: translateX(-120%); animation: xmFly ${small ? 13 : 18}s linear 2.5s infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+    .xm-sleigh { position: absolute; top: 40%; left: 0; z-index: 1; width: ${small ? 110 : 170}px; pointer-events: none;
+      transform: translateX(-120%); animation: xmFly ${small ? 11 : 16}s linear 1.5s infinite; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
     .xm-sleigh img { display: block; width: 100%; height: auto; animation: xmBob 1.6s ease-in-out infinite; }
     @keyframes xmFly { 0% { transform: translateX(-120%) } 55% { transform: translateX(calc(100vw + 20%)) } 100% { transform: translateX(calc(100vw + 20%)) } }
     @keyframes xmBob { 50% { transform: translateY(-9px) rotate(-1.5deg) } }
@@ -67,9 +67,24 @@
   /* ---------- Santa's sleigh flying across the top ----------
      Animated render of the 3D model "Stylized Christmas Characters & Santa's
      Sleigh" by WillowBoxArt (CC BY 4.0): the credit is added to the footer below. */
-  if (!reduce) {
-    const s = add(h('div', 'xm-sleigh', '<img src="images/xmas/santa-sleigh.webp" alt="" width="480" height="216" decoding="async" />'));
+  // It flies inside the page's top section, under the text layer, so it passes behind the headline.
+  const hero = document.querySelector('.hero, .page-hero');
+  if (!reduce && hero) {
+    const s = h('div', 'xm-sleigh', '<img src="images/xmas/santa-sleigh.webp" alt="" width="480" height="216" decoding="async" />');
     s.setAttribute('aria-hidden', 'true');
+    const bg = hero.querySelector('.hero__media, .page-hero__bg');
+    add(s, hero);
+    if (bg) bg.after(s); // before the text in the DOM: drawn under it
+    const title = hero.querySelector('h1');
+    const place = () => {
+      if (!title) return;
+      const top = title.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+      s.style.top = Math.max(0, top + title.offsetHeight * 0.5 - s.offsetHeight * 0.55) + 'px';
+    };
+    place();
+    s.querySelector('img').addEventListener('load', place);
+    addEventListener('resize', place);
+    document.fonts && document.fonts.ready.then(place);
   }
 
   /* ---------- Santa hat on the logo ---------- */
