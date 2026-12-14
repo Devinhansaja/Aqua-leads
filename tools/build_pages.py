@@ -16,7 +16,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = "https://aqualeadsinternational.com/images/"
-CSS_V = "12"
+CSS_V = "13"
 WA = "https://wa.me/94762620828"
 
 def VID(name, sizes=(720, 1080)):
