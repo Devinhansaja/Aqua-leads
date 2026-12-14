@@ -148,6 +148,18 @@
     }));
   }
 
+  // Header videos (files in /videos). vid('name') -> {720, 1080[, 2160]}
+  const vid = (name, sizes = [720, 1080]) => Object.fromEntries(sizes.map((q) => [q, `videos/${name}-${q}.mp4`]));
+  const VIDEO = {
+    scenarium: vid('mossy-forest'), aquarium: vid('hero-aquascape', [720, 1080, 2160]), paludarium: vid('moss-frogs'),
+    terrarium: vid('terrarium-planting'), vivarium: vid('frog-habitat', [720]), pond: vid('koi-pond'),
+    landscape: vid('rock-waterfall', [720]), marine: vid('reef-aquarium'), biotope: vid('clear-stream', [720]),
+    lowt: vid('plant-carpet'), hight: vid('rocks-plants', [720, 1080, 2160]), zero: vid('hero-aquascape', [720, 1080, 2160]),
+    lowm: vid('catfish-plants'), highm: vid('driftwood-tank'),
+    education: vid('terrarium-workshop'), conservation: vid('clear-stream', [720]),
+  };
+  const setHeroVideo = (key) => { if (window.AquaLeadsVideo && VIDEO[key]) window.AquaLeadsVideo($('.page-hero__bg'), VIDEO[key]); };
+
   /* =========================================================
      ARIUM COLLECTIONS  (collection.html?c=scenarium)
      ========================================================= */
@@ -204,6 +216,7 @@
       $('[data-eyebrow]').textContent = c.eyebrow;
       $('[data-intro]').textContent = c.intro;
       $('[data-crumb]').textContent = c.title;
+      setHeroVideo(key);
       const mainKey = c.group === 'aquarium' ? 'aquarium' : key;
       chips(mainChips, MAIN.map((k) => ({ value: k, label: COLLECTIONS[k].title })), mainKey, (v) => switchTo(v));
       subChips.hidden = c.group !== 'aquarium';
@@ -451,6 +464,7 @@
     document.querySelectorAll('[data-back]').forEach((a) => { a.href = `${cat}.html`; });
     $('[data-crumb-cat]').textContent = label;
     $('[data-eyebrow]').textContent = `Aqua Leads ${label}`;
+    setHeroVideo(cat);
     const body = $('[data-body]', root);
     async function load() {
       if (!id) { body.innerHTML = '<div class="state"><h3>Article not found</h3></div>'; return; }

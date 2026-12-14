@@ -57,36 +57,78 @@
      stored in /videos.  <div data-bgvideo='{"720":"videos/x-720.mp4","1080":"...","2160":"..."}'>
      Picks 720p / 1080p / 4K for the screen + connection, loads only when
      near the viewport, pauses off-screen, and is skipped for reduced motion
-     or data-saver. The image underneath stays as the poster/fallback. */
-  const vids = document.querySelectorAll('[data-bgvideo]');
+     or data-saver. The image underneath stays as the poster/fallback.
+     Other scripts can swap a video with window.AquaLeadsVideo(holder, sources). */
   const conn = navigator.connection || {};
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (vids.length && !reduce && !conn.saveData) {
-    const slow = /2g|3g/.test(conn.effectiveType || '');
-    const px = Math.max(window.innerWidth, window.innerHeight * 16 / 9) * Math.min(window.devicePixelRatio || 1, 2);
-    const phone = window.innerWidth < 768;
-    const pick = (s) => {
-      if (slow || phone) return s['720'] || s['1080'];
-      if (px > 2600 && s['2160']) return s['2160'];
-      if (px > 1100 && s['1080']) return s['1080'];
-      return s['720'] || s['1080'];
+  const videoOK = !reduce && !conn.saveData;
+  const slow = /2g|3g/.test(conn.effectiveType || '');
+  const phone = window.innerWidth < 768;
+  const px = Math.max(window.innerWidth, window.innerHeight * 16 / 9) * Math.min(window.devicePixelRatio || 1, 2);
+  const pick = (s) => {
+    if (slow || phone) return s['720'] || s['1080'];
+    if (px > 2600 && s['2160']) return s['2160'];
+    if (px > 1100 && s['1080']) return s['1080'];
+    return s['720'] || s['1080'];
+  };
+  const makeVideo = (cls) => {
+    const v = document.createElement('video');
+    v.className = cls;
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.addEventListener('playing', () => v.classList.add('is-in'));
+    return v;
+  };
+
+  function mountBgVideo(holder) {
+    if (holder._bg) return holder._bg;
+    const v = makeVideo('bgvideo');
+    holder.appendChild(v);
+    const state = { v, src: null, visible: false, loaded: null };
+    const sync = () => {
+      if (!state.src) return;
+      const want = pick(state.src);
+      if (state.visible) {
+        if (state.loaded !== want) {
+          v.classList.remove('is-in');
+          v.src = want;
+          state.loaded = want;
+        }
+        v.play().catch(() => {});
+      } else if (state.loaded) v.pause();
     };
-    vids.forEach((holder) => {
-      let src;
-      try { src = JSON.parse(holder.dataset.bgvideo); } catch (e) { return; }
-      const v = document.createElement('video');
-      v.className = 'bgvideo';
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.addEventListener('playing', () => v.classList.add('is-in'), { once: true });
-      holder.appendChild(v);
-      let loaded = false;
-      new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) {
-          if (!loaded) { v.src = pick(src); loaded = true; }
-          v.play().catch(() => {});
-        } else if (loaded) v.pause();
-      }, { rootMargin: '200px 0px' }).observe(holder);
+    state.set = (src) => { state.src = src; sync(); };
+    new IntersectionObserver(([e]) => { state.visible = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(holder);
+    holder._bg = state;
+    return state;
+  }
+
+  window.AquaLeadsVideo = (holder, src) => {
+    if (!videoOK || !holder) return;
+    holder.dataset.bgvideo = JSON.stringify(src);
+    mountBgVideo(holder).set(src);
+  };
+
+  if (videoOK) {
+    document.querySelectorAll('[data-bgvideo]').forEach((holder) => {
+      try { mountBgVideo(holder).set(JSON.parse(holder.dataset.bgvideo)); } catch (e) { /* bad JSON: keep the image */ }
     });
+
+    // Hover previews on cards: <a data-hovervideo="videos/x-720.mp4">
+    if (window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('[data-hovervideo]').forEach((card) => {
+        let v = null;
+        card.addEventListener('mouseenter', () => {
+          if (!v) {
+            v = makeVideo('hovervideo');
+            v.preload = 'auto';
+            v.src = card.dataset.hovervideo;
+            (card.querySelector('[data-hoverslot]') || card).appendChild(v);
+          }
+          v.play().catch(() => {});
+        });
+        card.addEventListener('mouseleave', () => { if (v) { v.pause(); v.classList.remove('is-in'); } });
+      });
+    }
   }
 })();
