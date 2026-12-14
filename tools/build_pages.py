@@ -367,7 +367,7 @@ def build_articles():
 
     con = page_hero("Protecting Sri Lanka's freshwater life.", "Aqua Leads Conservation",
                     "Research and articles on native fish, invasive aquatic plants and wetland ecosystems — shared with the scientific community and the public.",
-                    [("Conservation", None, "")], bg=f"{IMG}Consevation%202.jpg", video=VID("clear-stream", (720,))) + """
+                    [("Conservation", None, "")], video=VID("clear-stream", (720,))) + """
     <section class="section section--tight" data-articles="conservation">
       <div class="container">
         <div class="cards cards--3" data-grid></div>
