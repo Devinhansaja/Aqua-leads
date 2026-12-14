@@ -339,11 +339,23 @@ p { margin: 0; }
 /* ---------- Styles ---------- */
 .styles__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
 .style { margin: 0; display: block; }
-.style > img {
-  width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius);
+.style__media {
+  position: relative; display: block; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius);
   transition: transform .6s var(--ease), box-shadow .6s;
 }
-.style:hover > img { transform: translateY(-4px); box-shadow: 0 24px 50px -20px rgba(79, 227, 193, .35); }
+.style__media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.style:hover .style__media { transform: translateY(-4px); box-shadow: 0 24px 50px -20px rgba(79, 227, 193, .35); }
+.style__media::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 1.4s ease;
+  background: radial-gradient(80% 90% at 50% 50%, rgba(3, 33, 30, .15), rgba(3, 33, 30, .55));
+}
+.style__label {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
+  font-family: "Fraunces", serif; font-weight: 400; font-size: clamp(30px, 4.4vw, 64px); letter-spacing: -.02em;
+  color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .45); opacity: 0; transition: opacity 1.4s ease;
+}
+/* once the video plays it hides the photo (and the text baked into it), so show our own label */
+.style__media:has(.bgvideo.is-in)::after, .style__media:has(.bgvideo.is-in) .style__label { opacity: 1; }
 .style__cap { display: block; padding: 16px 6px 0; }
 .style p { font-size: 15px; color: rgba(232, 242, 239, .7); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -474,8 +486,6 @@ p { margin: 0; }
 .arium .hovervideo { z-index: -2; }
 .ccard__img { position: relative; }
 .ccard__img .hovervideo { z-index: 1; }
-.style { position: relative; }
-.style .hovervideo { inset: 0 0 auto 0; height: auto; aspect-ratio: 2 / 1; border-radius: var(--radius); }
 .contact__video, .cta-band__video { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; }
 .contact__video::after, .cta-band__video::after {
   content: ""; position: absolute; inset: 0;

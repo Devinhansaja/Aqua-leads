@@ -16,7 +16,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = "https://aqualeadsinternational.com/images/"
-CSS_V = "9"
+CSS_V = "12"
 WA = "https://wa.me/94762620828"
 
 def VID(name, sizes=(720, 1080)):
@@ -159,6 +159,7 @@ def page_hero(title, eyebrow, intro, crumbs, bg="", data_attrs=False, extra="", 
 
 def doc(filename, title, desc, active, main, scripts=("js/main.js",)):
     js = "\n".join(f'  <script src="{s}?v={CSS_V}"></script>' for s in scripts)
+    js += f'\n  <script src="js/xmas.js?v={CSS_V}" defer></script>'  # December only, switches itself off
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
